@@ -1,11 +1,12 @@
 ---
 import Plate from './Plate.astro';
 import { site, socials, nav } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 ---
 <section class="contact" id="contact" data-theme="blue">
   <Plate
     class="contact__plate"
-    src="/plates/hero.webp"
+    src={`${base}/plates/hero.webp`}
     alt=""
     pitch={15}
     angle={15}

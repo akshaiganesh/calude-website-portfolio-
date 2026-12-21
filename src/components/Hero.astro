@@ -1,11 +1,12 @@
 ---
 import Plate from './Plate.astro';
 import { site } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 ---
 <section class="hero" id="top" data-theme="blue">
   <Plate
     class="hero__plate"
-    src="/plates/hero.webp"
+    src={`${base}/plates/hero.webp`}
     alt="Halftone portrait of a figure in a mirrored visor, head wrapped in a silk scarf"
     eager
     pitch={8}

@@ -1,6 +1,7 @@
 ---
 import Plate from './Plate.astro';
 import { projects } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 const screens = { dot: 'AM dot', bayer: 'Ordered dither', line: 'Line screen' };
 ---
 <section class="work" id="work" data-theme="navy">
@@ -18,7 +19,7 @@ const screens = { dot: 'AM dot', bayer: 'Ordered dither', line: 'Line screen' };
           <div class="project__media">
             <Plate
               class="project__plate"
-              src={p.plate}
+              src={`${base}${p.plate}`}
               alt={p.alt}
               screen={p.screen}
               pitch={p.pitch}

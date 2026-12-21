@@ -1,6 +1,7 @@
 ---
 import Plate from './Plate.astro';
 import { about } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 // *phrase* → italic serif
 const parts = about.statement.split(/(\*[^*]+\*)/g).filter(Boolean);
 ---
@@ -17,7 +18,7 @@ const parts = about.statement.split(/(\*[^*]+\*)/g).filter(Boolean);
     <div class="about__visual">
       <Plate
         class="about__plate"
-        src="/plates/veil.webp"
+        src={`${base}/plates/veil.webp`}
         alt="Halftone image of a veiled marble bust in profile"
         screen="bayer"
         pitch={3}
@@ -29,7 +30,7 @@ const parts = about.statement.split(/(\*[^*]+\*)/g).filter(Boolean);
       />
       <div class="about__inset" data-speed="-0.12">
         <Plate
-          src="/plates/hand.webp"
+          src={`${base}/plates/hand.webp`}
           alt="Halftone image of a hand holding a sphere"
           pitch={5}
           angle={20}

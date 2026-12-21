@@ -1,9 +1,10 @@
 ---
 import Plate from './Plate.astro';
 import { expertise } from '../data/site';
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 ---
 <section class="band" data-theme="blue" aria-hidden="true">
-  <Plate class="band__plate" src="/plates/dunes.webp" alt="" pitch={10} angle={30} data-m-pitch="6" data-parallax="0.1" data-lens="1" data-lens-r="220" />
+  <Plate class="band__plate" src={`${base}/plates/dunes.webp`} alt="" pitch={10} angle={30} data-m-pitch="6" data-parallax="0.1" data-lens="1" data-lens-r="220" />
   <p class="band__text display" data-speed="0.1">Made <span class="serif">of</span> dots</p>
 </section>
 
