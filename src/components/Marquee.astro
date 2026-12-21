@@ -8,7 +8,7 @@ const loop = [...items, ...items, ...items];
     {[0, 1].map(() => (
       <div class="marquee__group">
         {loop.map((item, i) => (
-          <span class={i % 2 ? 'serif' : ''}>{item}</span><i></i>
+          <span class={i % 2 ? 'serif' : ''}>{item}</span>
         ))}
       </div>
     ))}
@@ -20,8 +20,7 @@ const loop = [...items, ...items, ...items];
   .marquee__track { display: flex; width: max-content; font-size: clamp(2.2rem, 5.4vw, 5.2rem); line-height: 1; animation: slide 46s linear infinite; }
   .marquee--rev .marquee__track { animation-direction: reverse; }
   .marquee__group { display: flex; align-items: center; flex-shrink: 0; }
-  .marquee span { padding-inline: 0.28em; white-space: nowrap; }
+  .marquee span { padding-inline: 0.42em; white-space: nowrap; }
   .marquee .serif { font-size: 1.06em; }
-  .marquee i { width: 0.34em; height: 0.34em; border-radius: 50%; background: currentColor; flex-shrink: 0; }
   @keyframes slide { to { transform: translateX(-50%); } }
 </style>

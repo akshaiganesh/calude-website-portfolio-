@@ -3,7 +3,6 @@ import { site, nav, socials } from '../data/site';
 ---
 <header class="nav">
   <a class="nav__brand label" href="#top" aria-label={`${site.firstName} ${site.lastName}, back to top`}>
-    <span class="nav__dot" aria-hidden="true"></span>
     {site.firstName} {site.lastName}
   </a>
   <nav class="nav__links label" aria-label="Primary">
@@ -11,7 +10,7 @@ import { site, nav, socials } from '../data/site';
       <a href={item.href}>{item.label}</a>
     ))}
   </nav>
-  <a class="nav__cta label" href="#contact"><span class="status" aria-hidden="true"></span>{site.availability}</a>
+  <a class="nav__cta label" href="#contact">{site.availability}</a>
   <button class="nav__toggle label" aria-expanded="false" aria-controls="menu">
     <span class="nav__toggle-open">Menu</span><span class="nav__toggle-close">Close</span>
     <i aria-hidden="true"></i>
@@ -25,7 +24,7 @@ import { site, nav, socials } from '../data/site';
     ))}
   </nav>
   <div class="menu__foot label">
-    <p><span class="status" aria-hidden="true"></span>{site.availability}</p>
+    <p>{site.availability}</p>
     <a href={`mailto:${site.email}`}>{site.email}</a>
     <div>{socials.map((s) => <a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a>)}</div>
   </div>
@@ -42,7 +41,6 @@ import { site, nav, socials } from '../data/site';
   :global(html.menu-open) .nav { color: var(--blue); transform: none; }
 
   .nav__brand { display: inline-flex; align-items: center; gap: 0.6rem; justify-self: start; }
-  .nav__dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
 
   .nav__links { display: flex; gap: clamp(1.2rem, 3vw, 3rem); }
   .nav__links a { position: relative; padding-block: 0.5rem; }
@@ -86,8 +84,6 @@ import { site, nav, socials } from '../data/site';
   @media (max-width: 799px) {
     .nav { grid-template-columns: 1fr auto; }
     .nav__links, .nav__cta { display: none; }
-    /* the availability button is hidden here, so the mark beside the name carries the signal */
-    .nav__dot { width: 0.375rem; height: 0.375rem; animation: status-blink 2.6s ease-in-out infinite; }
     .nav__toggle { display: inline-flex; }
   }
 </style>

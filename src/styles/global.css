@@ -84,14 +84,7 @@ img, canvas { display: block; max-width: 100%; }
 .progress { position: fixed; inset: 0 0 auto 0; height: 3px; z-index: 55; pointer-events: none; background: var(--white); transform: scaleX(0); transform-origin: left; will-change: transform; transition: background-color 0.35s; }
 html[data-nav='paper'] .progress { background: var(--blue); }
 
-/* ---------- status indicator: a small dot that breathes, with one faint ring ---------- */
-.status { position: relative; display: inline-block; width: 0.375rem; height: 0.375rem; margin-right: 0.7em; border-radius: 50%; background: currentColor; vertical-align: 0.12em; animation: status-blink 2.6s ease-in-out infinite; }
-.status::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1px solid currentColor; opacity: 0; animation: status-ring 2.6s ease-out infinite; }
-@keyframes status-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-@keyframes status-ring { 0% { transform: scale(1); opacity: 0.55; } 70%, 100% { transform: scale(2.8); opacity: 0; } }
-
 @media (prefers-reduced-motion: reduce) {
-  .status, .status::after { animation: none !important; }
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; transition-delay: 0ms !important; }
   [data-reveal], [data-reveal] > *, .w > span { opacity: 1 !important; transform: none !important; clip-path: none !important; }
 }

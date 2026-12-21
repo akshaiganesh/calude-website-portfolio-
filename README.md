@@ -56,5 +56,5 @@ art-source/             full-resolution originals of the generated artwork
 
 - Without WebGL2 or JavaScript, each plate falls back to its plain image and all content stays visible.
 - Mouse-wheel scrolling is eased into one continuous glide (see the wheel smoothing block in `src/scripts/motion.ts`; raise the `130` to make it floatier, lower it to make it snappier). Touch, keyboard and scrollbar scrolling stay native.
-- `prefers-reduced-motion` turns off wheel smoothing, anchor glides, reveals, parallax and the status dot animation.
+- `prefers-reduced-motion` turns off wheel smoothing, anchor glides, reveals, and parallax.
 - Project links point to `#contact` until you add real case-study URLs in `site.ts`.
