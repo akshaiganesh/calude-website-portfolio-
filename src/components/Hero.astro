@@ -24,8 +24,8 @@ import { site } from '../data/site';
   />
 
   <div class="hero__meta label">
-    <p data-reveal style="--d:500ms">Portfolio<br />{site.volume} — {site.year}</p>
-    <p data-reveal style="--d:600ms" class="hero__meta-mid">Pl. 01 / Portrait<br />45° screen · live render<br /><span class="hero__readout" data-readout>X 0000  Y 0000</span></p>
+    <p data-reveal style="--d:500ms">Portfolio — {site.year}</p>
+    <p data-reveal style="--d:600ms" class="hero__meta-mid">Portrait, screened live<br /><span class="label--dim">Move the pointer to focus</span></p>
   </div>
 
   <div class="hero__body wrap">
@@ -58,7 +58,6 @@ import { site } from '../data/site';
   .hero__meta { position: absolute; inset: 5.4rem var(--pad) auto; display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); }
   .hero__meta p:nth-child(1) { grid-column: 1 / span 3; }
   .hero__meta-mid { grid-column: 3 / span 3; }
-  .hero__readout { white-space: pre; opacity: 0.62; }
 
   .hero__body { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); align-items: end; padding-bottom: clamp(1.4rem, 3vw, 2.6rem); }
   .hero__name {

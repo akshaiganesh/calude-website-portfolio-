@@ -11,7 +11,7 @@ npm run build    # static site in dist/
 npm run preview  # serve the build
 ```
 
-Built with Astro 5 (Node 18.20+, 20.3+ or 22+). No framework runtime ships to the browser; the page loads about 12 KB of JavaScript, gzipped.
+Built with Astro 5 (Node 18.20+, 20.3+ or 22+). No framework runtime ships to the browser; the page loads about 6 KB of JavaScript, gzipped, and has no runtime dependencies.
 
 ## Make it yours
 
@@ -45,8 +45,8 @@ Prefix a data option with `m-` (for example `data-m-pitch`) to override it on na
 src/
   data/site.ts          all content
   components/           Nav, Hero, Marquee, About, Work, Expertise, Contact, Plate
-  scripts/halftone.ts   WebGL2 halftone engine (one shared context for every plate)
-  scripts/motion.ts     smooth scroll, reveals, parallax, nav, cursor
+  scripts/halftone.ts   WebGL2 halftone engine (draws only when something changes)
+  scripts/motion.ts     anchor glides, reveals, parallax, nav state
   styles/global.css     tokens, type, shared utilities
 public/plates/          grayscale source images
 art-source/             full-resolution originals of the generated artwork
@@ -55,5 +55,6 @@ art-source/             full-resolution originals of the generated artwork
 ## Notes
 
 - Without WebGL2 or JavaScript, each plate falls back to its plain image and all content stays visible.
-- `prefers-reduced-motion` turns off smooth scrolling, reveals and parallax.
+- Mouse-wheel scrolling is eased into one continuous glide (see the wheel smoothing block in `src/scripts/motion.ts`; raise the `130` to make it floatier, lower it to make it snappier). Touch, keyboard and scrollbar scrolling stay native.
+- `prefers-reduced-motion` turns off wheel smoothing, anchor glides, reveals, parallax and the status dot animation.
 - Project links point to `#contact` until you add real case-study URLs in `site.ts`.

@@ -6,14 +6,12 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview",
-    "plates": "python3 scripts/make_plates.py"
+    "preview": "astro preview"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource/instrument-serif": "^5.3.1",
-    "astro": "^5.18.2",
-    "lenis": "^1.3.32"
+    "astro": "^5.18.2"
   }
 }

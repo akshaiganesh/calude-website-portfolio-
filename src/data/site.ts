@@ -16,7 +16,6 @@ export const site = {
   timezone: 'UTC', // IANA name, e.g. "Europe/Lisbon". Drives the live clock.
   email: 'hello@yourname.com',
   availability: 'Open to new projects',
-  volume: 'Vol. 01',
   year: new Date().getFullYear(),
   url: 'https://yourname.com',
   description: 'Portfolio of Your Name: creative developer, designer and builder.',
@@ -76,7 +75,7 @@ export const projects: {
   {
     title: 'Soft Signal',
     kind: 'Brand site / Motion system',
-    year: '20XX',
+    year: 'Year',
     description:
       'Placeholder project. Describe the problem in one line, what you made in the next, and what changed because of it in the last.',
     stack: ['Astro', 'WebGL', 'GLSL', 'Motion'],
@@ -90,7 +89,7 @@ export const projects: {
   {
     title: 'Vertigo Index',
     kind: 'Editorial platform',
-    year: '20XX',
+    year: 'Year',
     description:
       'Placeholder project. A good case study names your role, the constraints, and one decision you would defend in a room.',
     stack: ['TypeScript', 'React', 'Headless CMS'],
@@ -104,7 +103,7 @@ export const projects: {
   {
     title: 'Held Light',
     kind: 'AI product / Interface',
-    year: '20XX',
+    year: 'Year',
     description:
       'Placeholder project. If AI was part of the process, say where it helped and where your own judgement did the work.',
     stack: ['Python', 'LLM tooling', 'Design systems'],
@@ -120,7 +119,7 @@ export const projects: {
   {
     title: 'Slow Terrain',
     kind: 'Generative identity',
-    year: '20XX',
+    year: 'Year',
     description:
       'Placeholder project. Self-initiated work belongs here too. Show the experiments that led somewhere.',
     stack: ['Creative coding', 'Canvas', 'Print'],

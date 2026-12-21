@@ -6,7 +6,7 @@ const screens = { dot: 'AM dot', bayer: 'Ordered dither', line: 'Line screen' };
 <section class="work" id="work" data-theme="navy">
   <div class="wrap">
     <div class="section-head label">
-      <span>02 — Selected Work</span><span class="label--dim">{String(projects.length).padStart(2, '0')} projects</span>
+      <span>Selected Work</span><span class="label--dim">Recent projects</span>
     </div>
     <h2 class="work__title display" data-split>Selected <em class="serif">work</em></h2>
   </div>
@@ -33,12 +33,12 @@ const screens = { dot: 'AM dot', bayer: 'Ordered dither', line: 'Line screen' };
               data-hover=".project__link"
               data-reveal="clip"
             />
-            <span class="project__tag label">Pl. 0{i + 3} — {screens[p.screen]}</span>
+            <span class="project__tag label">{screens[p.screen]}</span>
           </div>
 
           <div class="project__info">
             <div class="project__top label" data-reveal>
-              <span>{String(i + 1).padStart(2, '0')}</span><span>{p.kind}</span><span>{p.year}</span>
+              <span>{p.kind}</span><span>{p.year}</span>
             </div>
             <h3 class="project__title display" data-split>{p.title}</h3>
             <p class="project__desc" data-reveal>{p.description}</p>
@@ -68,7 +68,7 @@ const screens = { dot: 'AM dot', bayer: 'Ordered dither', line: 'Line screen' };
 
   .project__info { grid-column: 9 / span 4; display: grid; gap: 1.2rem; padding-bottom: 0.3rem; }
   .project--b .project__info { grid-column: 1 / span 4; order: 1; }
-  .project__top { display: grid; grid-template-columns: 2.2rem 1fr auto; padding-bottom: 0.8rem; border-bottom: 1px solid currentColor; }
+  .project__top { display: grid; grid-template-columns: 1fr auto; gap: 1rem; padding-bottom: 0.8rem; border-bottom: 1px solid currentColor; }
   .project__title { font-size: clamp(3rem, 6.6vw, 7.6rem); transition: font-stretch 0.9s var(--ease), letter-spacing 0.9s var(--ease); }
   .project__desc { opacity: 0.78; max-width: 30rem; text-wrap: pretty; }
   .project__stack { display: flex; flex-wrap: wrap; gap: 0.4rem; }

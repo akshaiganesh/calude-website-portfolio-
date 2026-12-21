@@ -6,7 +6,7 @@ const parts = about.statement.split(/(\*[^*]+\*)/g).filter(Boolean);
 ---
 <section class="about wrap" id="about" data-theme="paper">
   <div class="section-head label">
-    <span>01 — About</span><span class="label--dim">Profile / Approach</span>
+    <span>About</span><span class="label--dim">Profile / Approach</span>
   </div>
 
   <h2 class="about__statement" data-split>
@@ -42,7 +42,7 @@ const parts = about.statement.split(/(\*[^*]+\*)/g).filter(Boolean);
           style="--d:250ms"
         />
       </div>
-      <p class="about__caption label">Pl. 02 — Veil<br /><span class="label--dim">Ordered dither, 3px</span></p>
+      <p class="about__caption label">Veil<br /><span class="label--dim">Ordered dither</span></p>
     </div>
 
     <div class="about__text">
@@ -57,7 +57,7 @@ const parts = about.statement.split(/(\*[^*]+\*)/g).filter(Boolean);
       <ol class="about__principles">
         {about.principles.map((p, i) => (
           <li data-reveal style={`--d:${i * 80}ms`}>
-            <span class="label">0{i + 1}</span>
+            <span class="about__bullet" aria-hidden="true"></span>
             <div>
               <h3>{p.title}</h3>
               <p>{p.body}</p>
@@ -91,9 +91,9 @@ const parts = about.statement.split(/(\*[^*]+\*)/g).filter(Boolean);
   .about__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding-block: 1.1rem; border-block: 1px solid currentColor; }
   .about__facts dt { margin-bottom: 0.35rem; }
 
-  .about__principles li { display: grid; grid-template-columns: 3.2rem 1fr; padding-block: 1.3rem; border-bottom: 1px solid color-mix(in srgb, currentColor 28%, transparent); }
+  .about__principles li { display: grid; grid-template-columns: 1.6rem 1fr; padding-block: 1.3rem; border-bottom: 1px solid color-mix(in srgb, currentColor 28%, transparent); }
   .about__principles li:first-child { padding-top: 0; }
-  .about__principles .label { padding-top: 0.5rem; }
+  .about__bullet { width: 0.5rem; height: 0.5rem; margin-top: 0.75rem; border-radius: 50%; background: currentColor; }
   .about__principles h3 { font-size: clamp(1.5rem, 2.3vw, 2.3rem); font-weight: 800; font-stretch: 70%; text-transform: uppercase; line-height: 1; margin-bottom: 0.55rem; }
   .about__principles p { max-width: 34rem; opacity: 0.82; text-wrap: pretty; }
 

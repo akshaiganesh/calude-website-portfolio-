@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { site } from '../data/site';
+import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 const title = `${site.firstName} ${site.lastName} — ${site.roles.join(' / ')}`;
 ---
 <!doctype html>
@@ -18,12 +19,13 @@ const title = `${site.firstName} ${site.lastName} — ${site.roles.join(' / ')}`
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" as="image" href="/plates/hero.webp" fetchpriority="high" />
+    <link rel="preload" as="font" type="font/woff2" href={archivo} crossorigin />
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
     <a class="skip label" href="#about">Skip to content</a>
     <slot />
-    <div class="marks" aria-hidden="true"><i></i><i></i><b></b></div>
+    <div class="progress" aria-hidden="true"></div>
     <script>
       import { initHalftone } from '../scripts/halftone';
       import { initMotion } from '../scripts/motion';

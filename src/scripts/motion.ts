@@ -1,34 +1,81 @@
-import Lenis from 'lenis';
+/**
+ * Page motion: anchor glides, reveals, nav state, parallax, menu.
+ * Wheel input is eased into one continuous glide; touch, keyboard and scrollbar stay native.
+ * Everything else reacts to scroll in a single rAF-throttled pass and never forces layout.
+ */
 
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const reducedQuery = matchMedia('(prefers-reduced-motion: reduce)');
 
 export function initMotion() {
   const root = document.documentElement;
+  const reduced = () => reducedQuery.matches;
 
-  /* ---------- smooth scroll ---------- */
-  let lenis: Lenis | null = null;
-  if (!reduced) {
-    lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 1 });
-    const raf = (t: number) => { lenis!.raf(t); requestAnimationFrame(raf); };
-    requestAnimationFrame(raf);
-  }
-  const scrollTo = (target: string) => {
-    const el = target === '#top' ? document.body : document.querySelector<HTMLElement>(target);
-    if (!el) return;
-    if (lenis) lenis.scrollTo(target === '#top' ? 0 : el, { duration: 1.4 });
-    else el.scrollIntoView();
-    if (target !== '#top') { el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); }
+  /* ---------- anchor glide ---------- */
+  let glide = 0;
+  const stopGlide = () => { if (glide) { cancelAnimationFrame(glide); glide = 0; } };
+  // the visitor always wins: any manual input cancels a glide in progress
+  for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown'])
+    addEventListener(type, stopGlide, { passive: true });
+
+  /* ---------- wheel smoothing ----------
+     One notch of a mouse wheel becomes a single eased glide instead of a hard step.
+     Each wheel event only moves a target; the page then eases toward it, so several
+     notches in a row blend into one continuous movement. */
+  let wTarget = 0, wCur = 0, wRaf = 0, wLast = 0;
+  const stopWheel = () => { if (wRaf) { cancelAnimationFrame(wRaf); wRaf = 0; } };
+  const wheelStep = (now: number) => {
+    const dt = Math.min(64, now - wLast); wLast = now;
+    wTarget = Math.max(0, Math.min(root.scrollHeight - innerHeight, wTarget));
+    wCur += (wTarget - wCur) * (1 - Math.exp(-dt / 130)); // time-based, so the feel is identical at any refresh rate
+    if (Math.abs(wTarget - wCur) < 0.5) { scrollTo(0, wTarget); wRaf = 0; return; }
+    scrollTo(0, wCur);
+    wRaf = requestAnimationFrame(wheelStep);
   };
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    addEventListener('wheel', (e) => {
+      // leave pinch-zoom, sideways scrolling, the open menu and reduced-motion visitors alone
+      if (e.ctrlKey || reduced() || Math.abs(e.deltaX) > Math.abs(e.deltaY) || root.classList.contains('menu-open')) return;
+      e.preventDefault();
+      stopGlide();
+      if (!wRaf) { wCur = wTarget = scrollY; wLast = performance.now(); }
+      wTarget += e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY;
+      if (!wRaf) wRaf = requestAnimationFrame(wheelStep);
+    }, { passive: false });
+    // keyboard, scrollbar drags and touch take over immediately
+    for (const type of ['keydown', 'pointerdown', 'touchstart']) addEventListener(type, stopWheel, { passive: true });
+  }
+
+  const glideTo = (el: HTMLElement | null) => {
+    stopGlide(); stopWheel();
+    const target = () => {
+      const max = root.scrollHeight - innerHeight;
+      return Math.max(0, Math.min(max, el ? el.getBoundingClientRect().top + scrollY : 0));
+    };
+    const from = scrollY, dist = target() - from;
+    if (reduced() || Math.abs(dist) < 2) { scrollTo(0, target()); return; }
+    const duration = Math.min(1200, 520 + Math.abs(dist) * 0.11);
+    const start = performance.now();
+    const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      scrollTo(0, from + (target() - from) * ease(t));
+      glide = t < 1 ? requestAnimationFrame(step) : 0;
+    };
+    glide = requestAnimationFrame(step);
+  };
+
   document.addEventListener('click', (e) => {
     const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
     if (!a) return;
     const id = a.getAttribute('href')!;
     if (id.length < 2) return;
+    const el = id === '#top' ? null : document.querySelector<HTMLElement>(id);
+    if (id !== '#top' && !el) return;
     e.preventDefault();
     closeMenu();
-    scrollTo(id);
-    history.replaceState(null, '', id === '#top' ? location.pathname : id);
+    glideTo(el);
+    if (el) { el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); }
+    history.replaceState(null, '', el ? id : location.pathname);
   });
 
   /* ---------- split text into masked words ---------- */
@@ -64,44 +111,51 @@ export function initMotion() {
     if (el.closest('.hero')) requestAnimationFrame(() => el.classList.add('in'));
     else io.observe(el);
   });
-  requestAnimationFrame(() => root.classList.add('is-ready'));
 
-  /* ---------- nav theme follows the section under it ---------- */
-  const themed = [...document.querySelectorAll<HTMLElement>('[data-theme]')];
+  /* ---------- scroll state: nav theme, current link, progress, parallax ---------- */
+  const sections = [...document.querySelectorAll<HTMLElement>('[data-theme]')].map((el) => ({ el, top: 0, bottom: 0 }));
+  const drifters = [...document.querySelectorAll<HTMLElement>('[data-speed]')].map((el) => ({ el, mid: 0, speed: parseFloat(el.dataset.speed!) }));
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.nav__links a')];
-  let lastY = 0;
-  const onScroll = () => {
-    const y = scrollY;
-    let theme = 'blue', current = '';
-    for (const s of themed) {
-      const r = s.getBoundingClientRect();
-      if (r.top <= 36 && r.bottom > 36) theme = s.dataset.theme!;
-      if (r.top <= innerHeight * 0.45 && r.bottom > innerHeight * 0.45 && s.id) current = s.id;
-    }
-    root.dataset.nav = theme;
-    links.forEach((a) => a.classList.toggle('is-current', a.getAttribute('href') === '#' + current));
-    root.classList.toggle('nav-hidden', y > lastY && y > innerHeight * 0.6 && !root.classList.contains('menu-open'));
-    root.style.setProperty('--progress', String(y / Math.max(1, document.documentElement.scrollHeight - innerHeight)));
-    lastY = y;
-  };
-  addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  const bar = document.querySelector<HTMLElement>('.progress');
+  let maxScroll = 1, lastY = scrollY, current = '', hidden = false, queued = false;
 
-  /* ---------- parallax ---------- */
-  const par = [...document.querySelectorAll<HTMLElement>('[data-speed]')];
-  if (!reduced && par.length) {
-    const tick = () => {
-      const vh = innerHeight;
-      for (const el of par) {
-        const host = el.parentElement!.getBoundingClientRect();
-        if (host.bottom < -200 || host.top > vh + 200) continue;
-        const off = (host.top + host.height / 2 - vh / 2) * parseFloat(el.dataset.speed!);
-        el.style.transform = `translate3d(0, ${off.toFixed(1)}px, 0)`;
+  // geometry is read once per resize, so scrolling never triggers layout
+  const measure = () => {
+    const y = scrollY;
+    for (const s of sections) { const r = s.el.getBoundingClientRect(); s.top = r.top + y; s.bottom = r.bottom + y; }
+    for (const d of drifters) { const r = d.el.parentElement!.getBoundingClientRect(); d.mid = r.top + y + r.height / 2; }
+    maxScroll = Math.max(1, root.scrollHeight - innerHeight);
+  };
+
+  const update = () => {
+    queued = false;
+    const y = scrollY, vh = innerHeight;
+    let theme = 'blue', now = '';
+    for (const s of sections) {
+      if (s.top <= y + 36 && s.bottom > y + 36) theme = s.el.dataset.theme!;
+      if (s.el.id && s.top <= y + vh * 0.45 && s.bottom > y + vh * 0.45) now = s.el.id;
+    }
+    if (root.dataset.nav !== theme) root.dataset.nav = theme;
+    if (now !== current) {
+      current = now;
+      for (const a of links) a.classList.toggle('is-current', a.getAttribute('href') === '#' + now);
+    }
+    const hide = y > lastY && y > vh * 0.6 && !root.classList.contains('menu-open');
+    if (hide !== hidden && y !== lastY) { hidden = hide; root.classList.toggle('nav-hidden', hide); }
+    lastY = y;
+    if (bar) bar.style.transform = `scaleX(${(y / maxScroll).toFixed(4)})`;
+    if (!reduced()) {
+      for (const d of drifters) {
+        const off = d.mid - y - vh / 2;
+        if (Math.abs(off) > vh * 1.5) continue;
+        d.el.style.transform = `translate3d(0, ${(off * d.speed).toFixed(1)}px, 0)`;
       }
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  }
+    }
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  addEventListener('scroll', queue, { passive: true });
+  new ResizeObserver(() => { measure(); queue(); }).observe(document.body);
+  measure(); update();
 
   /* ---------- mobile menu ---------- */
   const toggle = document.querySelector<HTMLButtonElement>('.nav__toggle');
@@ -111,26 +165,18 @@ export function initMotion() {
     root.classList.remove('menu-open');
     toggle?.setAttribute('aria-expanded', 'false');
     menu?.setAttribute('inert', '');
-    lenis?.start();
   }
   toggle?.addEventListener('click', () => {
-    const open = !root.classList.contains('menu-open');
-    if (!open) return closeMenu();
+    if (root.classList.contains('menu-open')) return closeMenu();
+    stopGlide();
     root.classList.add('menu-open');
     toggle.setAttribute('aria-expanded', 'true');
     menu?.removeAttribute('inert');
-    lenis?.stop();
   });
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeMenu(); toggle?.focus(); } });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && root.classList.contains('menu-open')) { closeMenu(); toggle?.focus(); }
+  });
   matchMedia('(min-width: 800px)').addEventListener('change', closeMenu);
-
-  /* ---------- hero readout ---------- */
-  const readout = document.querySelector<HTMLElement>('[data-readout]');
-  if (readout && fine) {
-    addEventListener('pointermove', (e) => {
-      readout.textContent = `X ${String(Math.round(e.clientX)).padStart(4, '0')}  Y ${String(Math.round(e.clientY)).padStart(4, '0')}`;
-    });
-  }
 
   /* ---------- live clock ---------- */
   document.querySelectorAll<HTMLElement>('[data-clock]').forEach((el) => {
@@ -140,7 +186,7 @@ export function initMotion() {
         el.textContent = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: tz, timeZoneName: 'short' }).format(new Date());
       } catch { el.textContent = new Date().toISOString().slice(11, 16) + ' UTC'; }
     };
-    fmt(); setInterval(fmt, 20000);
+    fmt(); setInterval(fmt, 30000);
   });
 
   /* ---------- copy email ---------- */

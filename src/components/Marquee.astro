@@ -1,7 +1,7 @@
 ---
 interface Props { items: string[]; theme?: 'blue' | 'paper' | 'navy'; reverse?: boolean; }
 const { items, theme = 'paper', reverse = false } = Astro.props;
-const loop = [...items, ...items, ...items, ...items];
+const loop = [...items, ...items, ...items];
 ---
 <div class:list={['marquee', { 'marquee--rev': reverse }]} data-theme={theme} aria-hidden="true">
   <div class="marquee__track display">
