@@ -1,0 +1,96 @@
+---
+import Plate from './Plate.astro';
+import { site, socials, nav } from '../data/site';
+---
+<section class="contact" id="contact" data-theme="blue">
+  <Plate
+    class="contact__plate"
+    src="/plates/hero.webp"
+    alt=""
+    pitch={15}
+    angle={15}
+    ink="#3a43ff"
+    data-zoom="1.9"
+    data-focus="0.62,0.3"
+    data-m-pitch="9"
+    data-parallax="0.05"
+    data-lens="1"
+    data-lens-r="240"
+    data-hover=".contact"
+  />
+
+  <div class="contact__inner wrap">
+    <div class="section-head label">
+      <span>04 — Contact</span><span class="label--dim">{site.availability}</span>
+    </div>
+
+    <h2 class="contact__title display" data-split>Let’s make <em class="serif">something</em> worth looking at</h2>
+
+    <div class="contact__row">
+      <p class="contact__invite" data-reveal>
+        Have a project, a role, or just a good question? Write to me. I read everything and reply within a couple of days.
+      </p>
+
+      <div class="contact__mail" data-reveal style="--d:120ms">
+        <a class="contact__email" href={`mailto:${site.email}`}>
+          <span>{site.email}</span><i aria-hidden="true">↗</i>
+        </a>
+        <button class="contact__copy label" type="button" data-copy={site.email}>
+          <span data-copy-label>Copy address</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer wrap label">
+    <ul class="footer__social" aria-label="Social links">
+      {socials.map((s) => (
+        <li><a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}<span aria-hidden="true"> ↗</span></a></li>
+      ))}
+    </ul>
+    <ul class="footer__nav" aria-label="Footer">
+      {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+    </ul>
+    <p>{site.location} — <span data-clock={site.timezone}>--:--</span></p>
+    <p class="footer__end">© {site.year} {site.firstName} {site.lastName} <a href="#top">Back to top ↑</a></p>
+  </footer>
+</section>
+
+<style>
+  .contact { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; min-height: 100svh; }
+  .contact :global(.contact__plate) { position: absolute; inset: 0; z-index: -1; }
+  .contact__inner { flex: 1; padding-top: clamp(1rem, 2vw, 2rem); display: flex; flex-direction: column; }
+  .contact__title { font-size: clamp(3.6rem, 13.4vw, 15rem); margin-block: clamp(3rem, 8vw, 8rem) clamp(2.5rem, 6vw, 6rem); margin-left: -0.03em; max-width: 9.5em; text-wrap: balance; }
+  .contact__title em { font-size: 0.92em; font-weight: 400; }
+
+  .contact__row { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); align-items: end; margin-top: auto; padding-bottom: clamp(3rem, 6vw, 6rem); }
+  .contact__invite { grid-column: 1 / span 4; max-width: 26rem; text-wrap: pretty; }
+  .contact__mail { grid-column: 6 / -1; display: grid; gap: 1rem; justify-items: start; }
+  .contact__email {
+    display: inline-flex; align-items: baseline; gap: 0.25em; max-width: 100%;
+    font-size: clamp(1.7rem, 5.4vw, 6rem); font-weight: 800; font-stretch: 72%; line-height: 1; letter-spacing: -0.02em;
+    padding-bottom: 0.12em; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 0.05em no-repeat;
+    transition: background-size 0.7s var(--ease), color 0.4s, padding 0.7s var(--ease);
+  }
+  .contact__email span { overflow-wrap: anywhere; }
+  .contact__email i { font-style: normal; font-size: 0.7em; transition: transform 0.6s var(--ease); }
+  .contact__email:hover { background-size: 100% 100%; color: var(--blue); padding-inline: 0.18em; }
+  .contact__email:hover i { transform: translate(0.12em, -0.12em); }
+  .contact__copy { padding: 0.7rem 0.9rem; border: 1px solid currentColor; transition: background 0.3s, color 0.3s; }
+  .contact__copy:hover { background: var(--white); color: var(--blue); }
+
+  .footer { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1rem var(--gap); padding-block: 1.3rem 1.6rem; border-top: 1px solid currentColor; }
+  .footer ul { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; }
+  .footer a { display: inline-block; padding-block: 0.35rem; background: linear-gradient(currentColor, currentColor) 100% 100% / 0 1px no-repeat; transition: background-size 0.5s var(--ease); }
+  .footer a:hover { background-size: 100% 1px; background-position: 0 100%; }
+  .footer__social { grid-column: 1 / span 5; }
+  .footer__nav { grid-column: 6 / span 4; }
+  .footer > p { grid-column: span 3; padding-block: 0.35rem; text-align: right; }
+  .footer__end { grid-column: 1 / -1 !important; display: flex; justify-content: space-between; text-align: left !important; opacity: 0.75; }
+
+  @media (max-width: 899px) {
+    .contact__invite, .contact__mail { grid-column: 1 / -1; }
+    .contact__mail { margin-top: 2rem; }
+    .footer__social, .footer__nav, .footer > p { grid-column: 1 / -1; text-align: left; }
+  }
+</style>

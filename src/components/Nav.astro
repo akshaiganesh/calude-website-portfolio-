@@ -1,0 +1,93 @@
+---
+import { site, nav, socials } from '../data/site';
+---
+<header class="nav">
+  <a class="nav__brand label" href="#top" aria-label={`${site.firstName} ${site.lastName}, back to top`}>
+    <span class="nav__dot" aria-hidden="true"></span>
+    {site.firstName} {site.lastName}
+  </a>
+  <nav class="nav__links label" aria-label="Primary">
+    {nav.map((item, i) => (
+      <a href={item.href}><sup>0{i + 1}</sup>{item.label}</a>
+    ))}
+  </nav>
+  <a class="nav__cta label" href="#contact">{site.availability}<span aria-hidden="true"> ↗</span></a>
+  <button class="nav__toggle label" aria-expanded="false" aria-controls="menu">
+    <span class="nav__toggle-open">Menu</span><span class="nav__toggle-close">Close</span>
+    <i aria-hidden="true"></i>
+  </button>
+</header>
+
+<div class="menu" id="menu" inert>
+  <nav aria-label="Mobile">
+    {nav.map((item, i) => (
+      <a class="display" href={item.href} style={`--i:${i}`}><sup class="label">0{i + 1}</sup>{item.label}</a>
+    ))}
+  </nav>
+  <div class="menu__foot label">
+    <a href={`mailto:${site.email}`}>{site.email}</a>
+    <div>{socials.map((s) => <a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a>)}</div>
+  </div>
+</div>
+
+<style>
+  .nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 50; height: 4rem; padding-inline: var(--pad);
+    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: clamp(1.5rem, 5vw, 5rem);
+    color: var(--white); transition: transform 0.6s var(--ease), color 0.35s;
+  }
+  :global(html[data-nav='paper']) .nav { color: var(--blue); }
+  :global(html.nav-hidden) .nav { transform: translateY(-110%); }
+  :global(html.menu-open) .nav { color: var(--blue); transform: none; }
+
+  .nav__brand { display: inline-flex; align-items: center; gap: 0.6rem; justify-self: start; }
+  .nav__dot { width: 0.6rem; height: 0.6rem; border-radius: 50%; background: currentColor; animation: pulse 2.6s var(--ease-io) infinite; }
+  @keyframes pulse { 50% { transform: scale(0.35); } }
+
+  .nav__links { display: flex; gap: clamp(1.2rem, 3vw, 3rem); }
+  .nav__links a { position: relative; padding-block: 0.5rem; }
+  .nav__links sup { font-size: 0.8em; margin-right: 0.45em; opacity: 0.55; vertical-align: baseline; }
+  .nav__links a::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0.2rem; height: 1px; background: currentColor;
+    transform: scaleX(0); transform-origin: right; transition: transform 0.5s var(--ease);
+  }
+  .nav__links a:hover::after, .nav__links a.is-current::after { transform: scaleX(1); transform-origin: left; }
+
+  .nav__cta { justify-self: end; padding: 0.55rem 0.8rem; border: 1px solid currentColor; transition: background 0.3s, color 0.3s; }
+  .nav__cta:hover { background: var(--white); color: var(--blue); }
+  :global(html[data-nav='paper']) .nav__cta:hover { background: var(--blue); color: var(--white); }
+
+  .nav__toggle { display: none; justify-self: end; align-items: center; gap: 0.7rem; padding: 0.8rem 0; }
+  .nav__toggle i { position: relative; width: 1.5rem; height: 0.6rem; }
+  .nav__toggle i::before, .nav__toggle i::after { content: ''; position: absolute; left: 0; width: 100%; height: 1.5px; background: currentColor; transition: transform 0.5s var(--ease); }
+  .nav__toggle i::before { top: 0; } .nav__toggle i::after { bottom: 0; }
+  .nav__toggle-close { display: none; }
+  :global(html.menu-open) .nav__toggle-open { display: none; }
+  :global(html.menu-open) .nav__toggle-close { display: inline; }
+  :global(html.menu-open) .nav__toggle i::before { transform: translateY(0.24rem) rotate(45deg); }
+  :global(html.menu-open) .nav__toggle i::after { transform: translateY(-0.24rem) rotate(-45deg); }
+
+  .menu {
+    position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 6.5rem var(--pad) 2rem; background: var(--paper); color: var(--blue);
+    clip-path: inset(0 0 100% 0); visibility: hidden; transition: clip-path 0.8s var(--ease-io), visibility 0s 0.8s;
+  }
+  :global(html.menu-open) .menu { clip-path: inset(0); visibility: visible; transition: clip-path 0.8s var(--ease-io); }
+  .menu nav { display: flex; flex-direction: column; }
+  .menu nav a {
+    display: flex; align-items: baseline; gap: 0.8rem; padding-block: 0.6rem; border-bottom: 1px solid currentColor;
+    font-size: clamp(3.4rem, 17vw, 6rem); transform: translateY(2rem); opacity: 0;
+    transition: transform 0.9s var(--ease), opacity 0.6s; transition-delay: calc(var(--i) * 70ms + 200ms);
+  }
+  .menu nav sup { opacity: 0.6; }
+  :global(html.menu-open) .menu nav a { transform: none; opacity: 1; }
+  .menu__foot { display: flex; flex-direction: column; gap: 1rem; }
+  .menu__foot div { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
+  .menu__foot a { padding-block: 0.4rem; }
+
+  @media (max-width: 799px) {
+    .nav { grid-template-columns: 1fr auto; }
+    .nav__links, .nav__cta { display: none; }
+    .nav__toggle { display: inline-flex; }
+  }
+</style>

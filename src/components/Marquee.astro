@@ -1,0 +1,27 @@
+---
+interface Props { items: string[]; theme?: 'blue' | 'paper' | 'navy'; reverse?: boolean; }
+const { items, theme = 'paper', reverse = false } = Astro.props;
+const loop = [...items, ...items, ...items, ...items];
+---
+<div class:list={['marquee', { 'marquee--rev': reverse }]} data-theme={theme} aria-hidden="true">
+  <div class="marquee__track display">
+    {[0, 1].map(() => (
+      <div class="marquee__group">
+        {loop.map((item, i) => (
+          <span class={i % 2 ? 'serif' : ''}>{item}</span><i></i>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .marquee { overflow: hidden; padding-block: clamp(0.9rem, 1.6vw, 1.5rem); border-block: 1px solid currentColor; }
+  .marquee__track { display: flex; width: max-content; font-size: clamp(2.2rem, 5.4vw, 5.2rem); line-height: 1; animation: slide 46s linear infinite; }
+  .marquee--rev .marquee__track { animation-direction: reverse; }
+  .marquee__group { display: flex; align-items: center; flex-shrink: 0; }
+  .marquee span { padding-inline: 0.28em; white-space: nowrap; }
+  .marquee .serif { font-size: 1.06em; }
+  .marquee i { width: 0.34em; height: 0.34em; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+  @keyframes slide { to { transform: translateX(-50%); } }
+</style>

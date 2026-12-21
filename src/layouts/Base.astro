@@ -1,0 +1,39 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site';
+const title = `${site.firstName} ${site.lastName} — ${site.roles.join(' / ')}`;
+---
+<!doctype html>
+<html lang="en" data-nav="blue">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={site.description} />
+    <meta name="theme-color" content="#1b22f2" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={site.description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/og.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="image" href="/plates/hero.webp" fetchpriority="high" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip label" href="#about">Skip to content</a>
+    <slot />
+    <div class="marks" aria-hidden="true"><i></i><i></i><b></b></div>
+    <script>
+      import { initHalftone } from '../scripts/halftone';
+      import { initMotion } from '../scripts/motion';
+      initMotion();
+      initHalftone();
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip { position: fixed; left: 1rem; top: -4rem; z-index: 100; padding: 0.8rem 1rem; background: var(--white); color: var(--blue); transition: top 0.2s; }
+  .skip:focus { top: 1rem; }
+</style>

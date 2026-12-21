@@ -1,0 +1,106 @@
+---
+import Plate from './Plate.astro';
+import { about } from '../data/site';
+// *phrase* → italic serif
+const parts = about.statement.split(/(\*[^*]+\*)/g).filter(Boolean);
+---
+<section class="about wrap" id="about" data-theme="paper">
+  <div class="section-head label">
+    <span>01 — About</span><span class="label--dim">Profile / Approach</span>
+  </div>
+
+  <h2 class="about__statement" data-split>
+    {parts.map((p) => (p.startsWith('*') ? <em class="serif">{p.slice(1, -1)}</em> : p))}
+  </h2>
+
+  <div class="about__grid">
+    <div class="about__visual">
+      <Plate
+        class="about__plate"
+        src="/plates/veil.webp"
+        alt="Halftone image of a veiled marble bust in profile"
+        screen="bayer"
+        pitch={3}
+        paper="#1b22f2"
+        data-focus="0.5,0.3"
+        data-parallax="0.05"
+        data-lens="0.8"
+        data-reveal="clip"
+      />
+      <div class="about__inset" data-speed="-0.12">
+        <Plate
+          src="/plates/hand.webp"
+          alt="Halftone image of a hand holding a sphere"
+          pitch={5}
+          angle={20}
+          ink="#1b22f2"
+          paper="#ffffff"
+          data-zoom="1.25"
+          data-focus="0.5,0.25"
+          data-gain="1.5"
+          data-reveal="clip"
+          style="--d:250ms"
+        />
+      </div>
+      <p class="about__caption label">Pl. 02 — Veil<br /><span class="label--dim">Ordered dither, 3px</span></p>
+    </div>
+
+    <div class="about__text">
+      {about.paragraphs.map((p, i) => <p class="about__p" data-reveal style={`--d:${i * 90}ms`}>{p}</p>)}
+
+      <dl class="about__facts label">
+        {about.facts.map((f) => (
+          <div data-reveal><dt class="label--dim">{f.label}</dt><dd>{f.value}</dd></div>
+        ))}
+      </dl>
+
+      <ol class="about__principles">
+        {about.principles.map((p, i) => (
+          <li data-reveal style={`--d:${i * 80}ms`}>
+            <span class="label">0{i + 1}</span>
+            <div>
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about { padding-block: clamp(1rem, 2vw, 2rem) clamp(6rem, 14vw, 13rem); }
+  .about__statement {
+    margin-block: clamp(3rem, 9vw, 9rem) clamp(4rem, 10vw, 10rem); max-width: 19ch;
+    font-size: clamp(2.5rem, 7.4vw, 8.2rem); font-weight: 800; font-stretch: 70%; line-height: 0.94; letter-spacing: -0.02em; text-wrap: balance;
+  }
+  .about__statement em { font-size: 1.07em; font-weight: 400; }
+
+  .about__grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); align-items: start; }
+  .about__visual { grid-column: 1 / span 6; position: relative; padding-bottom: 14%; }
+  .about__visual :global(.about__plate) { aspect-ratio: 3 / 4; width: 84%; }
+  .about__inset { position: absolute; right: 0; bottom: 0; width: 42%; }
+  .about__inset :global(.plate) { aspect-ratio: 1; box-shadow: 0 0 0 1px var(--blue); }
+  .about__caption { position: absolute; left: 0; bottom: 0; }
+
+  .about__text { grid-column: 8 / span 5; display: grid; gap: clamp(2.4rem, 4.5vw, 4.5rem); padding-top: clamp(0rem, 6vw, 7rem); }
+  .about__p { font-size: clamp(1.15rem, 1.5vw, 1.55rem); line-height: 1.34; letter-spacing: -0.005em; text-wrap: pretty; }
+  .about__p + .about__p { margin-top: calc(clamp(2.4rem, 4.5vw, 4.5rem) * -0.6); opacity: 0.72; }
+
+  .about__facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding-block: 1.1rem; border-block: 1px solid currentColor; }
+  .about__facts dt { margin-bottom: 0.35rem; }
+
+  .about__principles li { display: grid; grid-template-columns: 3.2rem 1fr; padding-block: 1.3rem; border-bottom: 1px solid color-mix(in srgb, currentColor 28%, transparent); }
+  .about__principles li:first-child { padding-top: 0; }
+  .about__principles .label { padding-top: 0.5rem; }
+  .about__principles h3 { font-size: clamp(1.5rem, 2.3vw, 2.3rem); font-weight: 800; font-stretch: 70%; text-transform: uppercase; line-height: 1; margin-bottom: 0.55rem; }
+  .about__principles p { max-width: 34rem; opacity: 0.82; text-wrap: pretty; }
+
+  @media (max-width: 899px) {
+    .about__visual, .about__text { grid-column: 1 / -1; }
+    .about__visual :global(.about__plate) { width: 88%; }
+    .about__text { padding-top: 3.5rem; }
+    .about__facts { grid-template-columns: 1fr 1fr; }
+  }
+</style>

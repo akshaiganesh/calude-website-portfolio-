@@ -1,0 +1,83 @@
+---
+import Plate from './Plate.astro';
+import { expertise } from '../data/site';
+---
+<section class="band" data-theme="blue" aria-hidden="true">
+  <Plate class="band__plate" src="/plates/dunes.webp" alt="" pitch={10} angle={30} data-m-pitch="6" data-parallax="0.1" data-lens="1" data-lens-r="220" />
+  <p class="band__text display" data-speed="0.1">Made <span class="serif">of</span> dots</p>
+</section>
+
+<section class="skills wrap" id="expertise" data-theme="paper">
+  <div class="section-head label">
+    <span>03 — Expertise</span><span class="label--dim">Select a discipline</span>
+  </div>
+
+  <div class="skills__grid">
+    <p class="skills__lede" data-reveal>
+      Five disciplines, one practice. I move between them inside a single project, which is usually where the <em class="serif">good ideas</em> come from.
+    </p>
+
+    <div class="skills__list">
+      {expertise.map((s, i) => (
+        <details class="skill" open={i === 0} data-reveal style={`--d:${i * 60}ms`}>
+          <summary>
+            <span class="label">0{i + 1}</span>
+            <h3 class="display">{s.title}</h3>
+            <span class="skill__gauge" aria-hidden="true">
+              {Array.from({ length: 6 }).map((_, n) => <i style={`--s:${0.22 + ((n * 7 + i * 3) % 6) * 0.156}`}></i>)}
+            </span>
+            <span class="skill__sign" aria-hidden="true"></span>
+          </summary>
+          <div class="skill__body">
+            <p>{s.summary}</p>
+            <ul class="label">{s.tools.map((t) => <li>{t}</li>)}</ul>
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .band { position: relative; height: clamp(22rem, 62vw, 46rem); overflow: hidden; display: grid; place-items: center; }
+  .band :global(.band__plate) { position: absolute; inset: 0; }
+  .band__text { position: relative; font-size: clamp(4rem, 18vw, 20rem); color: var(--blue); -webkit-text-stroke: 0.035em var(--white); paint-order: stroke fill; white-space: nowrap; }
+  .band__text .serif { font-size: 0.9em; font-weight: 400; }
+
+  .skills { padding-block: clamp(1rem, 2vw, 2rem) clamp(5rem, 11vw, 11rem); }
+  .skills__grid { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); margin-top: clamp(3rem, 7vw, 7rem); }
+  .skills__lede { grid-column: 1 / span 4; position: sticky; top: 6rem; align-self: start; font-size: clamp(1.3rem, 2.1vw, 2.1rem); font-weight: 600; font-stretch: 82%; line-height: 1.12; letter-spacing: -0.01em; text-wrap: balance; }
+  .skills__lede em { font-weight: 400; font-size: 1.1em; }
+  .skills__list { grid-column: 6 / -1; border-top: 1px solid currentColor; }
+
+  .skill { border-bottom: 1px solid currentColor; }
+  .skill summary { display: grid; grid-template-columns: 3rem minmax(0, 1fr) auto 1.4rem; align-items: center; gap: 1rem; padding-block: clamp(1rem, 1.8vw, 1.7rem); cursor: pointer; list-style: none; }
+  .skill summary::-webkit-details-marker { display: none; }
+  .skill h3 { font-size: clamp(1.7rem, 4.5vw, 5.4rem); overflow-wrap: anywhere; line-height: 0.86; transition: font-stretch 0.8s var(--ease), transform 0.8s var(--ease); transform-origin: left; }
+  .skill[open] h3, .skill summary:hover h3 { font-stretch: 74%; }
+
+  /* a row of dots at different screen densities, in place of a progress bar */
+  .skill__gauge { display: flex; align-items: center; gap: 4px; }
+  .skill__gauge i { width: 14px; height: 14px; border-radius: 50%; background: currentColor; transform: scale(0.14); transition: transform 0.9s var(--ease); transition-delay: calc(var(--s) * 220ms); }
+  .skill[open] .skill__gauge i, .skill summary:hover .skill__gauge i { transform: scale(var(--s)); }
+
+  .skill__sign { position: relative; width: 1.1rem; height: 1.1rem; }
+  .skill__sign::before, .skill__sign::after { content: ''; position: absolute; left: 0; top: 50%; width: 100%; height: 2px; background: currentColor; transition: transform 0.6s var(--ease); }
+  .skill__sign::after { transform: rotate(90deg); }
+  .skill[open] .skill__sign::after { transform: rotate(0deg); }
+
+  .skill__body { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); padding: 0 0 clamp(1.4rem, 2.4vw, 2.4rem) 4rem; }
+  .skill[open] .skill__body { animation: open 0.8s var(--ease); }
+  @keyframes open { from { opacity: 0; transform: translateY(-0.8rem); } }
+  .skill__body p { max-width: 26rem; text-wrap: pretty; }
+  .skill__body ul { display: flex; flex-wrap: wrap; gap: 0.4rem; align-content: start; }
+  .skill__body li { padding: 0.4rem 0.6rem; border: 1px solid currentColor; }
+
+  @media (max-width: 899px) {
+    .skills__lede, .skills__list { grid-column: 1 / -1; position: static; }
+    .skills__list { margin-top: 2.6rem; }
+    .skill summary { grid-template-columns: 2rem minmax(0, 1fr) 1.2rem; }
+    .skill__gauge { display: none; }
+    .skill__body { grid-template-columns: 1fr; padding-left: 3rem; }
+  }
+</style>

@@ -1,0 +1,97 @@
+---
+import Plate from './Plate.astro';
+import { site } from '../data/site';
+---
+<section class="hero" id="top" data-theme="blue">
+  <Plate
+    class="hero__plate"
+    src="/plates/hero.webp"
+    alt="Halftone portrait of a figure in a mirrored visor, head wrapped in a silk scarf"
+    eager
+    pitch={8}
+    angle={45}
+    data-fit="contain"
+    data-zoom="1.04"
+    data-focus="0.97,1"
+    data-m-fit="cover"
+    data-m-zoom="1.05"
+    data-m-focus="0.55,0.1"
+    data-m-pitch="6"
+    data-lens="1"
+    data-lens-r="190"
+    data-scroll-pitch="26"
+    data-hover=".hero"
+  />
+
+  <div class="hero__meta label">
+    <p data-reveal style="--d:500ms">Portfolio<br />{site.volume} — {site.year}</p>
+    <p data-reveal style="--d:600ms" class="hero__meta-mid">Pl. 01 / Portrait<br />45° screen · live render<br /><span class="hero__readout" data-readout>X 0000  Y 0000</span></p>
+  </div>
+
+  <div class="hero__body wrap">
+    <h1 class="hero__name display" data-split aria-label={`${site.firstName} ${site.lastName}`}>
+      <span class="hero__line">{site.firstName}</span>
+      <span class="hero__line hero__line--2">{site.lastName}</span>
+    </h1>
+
+    <div class="hero__intro">
+      <p class="hero__roles" data-reveal style="--d:650ms">
+        {site.roles.map((r, i) => (
+          <span class={i === 1 ? 'serif' : ''}>{r}{i < site.roles.length - 1 && <i aria-hidden="true"> / </i>}</span>
+        ))}
+      </p>
+      <p class="hero__tagline" data-reveal style="--d:760ms">{site.tagline}</p>
+    </div>
+
+    <a class="hero__scroll label" href="#about" data-reveal style="--d:900ms" aria-label="Scroll to about">
+      <span class="hero__scroll-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      Scroll
+    </a>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; isolation: isolate; }
+  .hero :global(.hero__plate) { position: absolute; inset: 0; z-index: -1; }
+  .hero :global(.hero__plate img) { object-fit: contain; object-position: 97% 100%; }
+
+  .hero__meta { position: absolute; inset: 5.4rem var(--pad) auto; display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--gap); }
+  .hero__meta p:nth-child(1) { grid-column: 1 / span 3; }
+  .hero__meta-mid { grid-column: 3 / span 3; }
+  .hero__readout { white-space: pre; opacity: 0.62; }
+
+  .hero__body { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); column-gap: var(--gap); align-items: end; padding-bottom: clamp(1.4rem, 3vw, 2.6rem); }
+  .hero__name {
+    grid-column: 1 / -1; font-size: clamp(6rem, min(22vw, 38svh), 30rem); margin-left: -0.035em;
+    -webkit-text-stroke: 0.022em var(--blue); paint-order: stroke fill;
+  }
+  .hero__line { display: block; }
+  .hero__line--2 { margin-left: 0.62em; }
+  .hero__line :global(.w) { padding-block: 0.02em 0.06em; margin-block: -0.02em -0.06em; }
+  .hero__line :global(.w > span) { transition-duration: 1.5s; transition-delay: calc(var(--i) * 140ms + 150ms); }
+
+  .hero__intro { grid-column: 1 / span 5; margin-top: clamp(1.2rem, 2.4vw, 2.2rem); display: grid; gap: 0.7rem; max-width: 34rem; }
+  .hero__roles { font-size: clamp(1.25rem, 1.9vw, 1.9rem); font-weight: 600; font-stretch: 88%; line-height: 1.1; letter-spacing: -0.01em; }
+  .hero__roles .serif { font-size: 1.14em; font-weight: 400; }
+  .hero__roles i { font-style: normal; opacity: 0.5; }
+  .hero__tagline { max-width: 30rem; opacity: 0.86; text-wrap: pretty; }
+
+  .hero__scroll { grid-column: 11 / span 2; justify-self: end; display: inline-flex; align-items: center; gap: 0.9rem; padding-block: 0.6rem; }
+  .hero__scroll-dots { display: inline-flex; align-items: center; gap: 5px; }
+  .hero__scroll-dots i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: screen 1.9s var(--ease-io) infinite; animation-delay: calc(var(--n) * 130ms); }
+  .hero__scroll-dots i:nth-child(1) { --n: 0; } .hero__scroll-dots i:nth-child(2) { --n: 1; } .hero__scroll-dots i:nth-child(3) { --n: 2; }
+  .hero__scroll-dots i:nth-child(4) { --n: 3; } .hero__scroll-dots i:nth-child(5) { --n: 4; }
+  @keyframes screen { 0%, 100% { transform: scale(0.18); } 45% { transform: scale(1); } }
+
+  @media (max-width: 799px), (max-aspect-ratio: 1/1) {
+    .hero::after { content: ''; position: absolute; inset: 42% 0 0; z-index: -1; background: linear-gradient(to bottom, transparent, var(--blue) 62%); }
+    .hero :global(.hero__plate) { inset: 0 0 26%; }
+    .hero :global(.hero__plate img) { object-fit: cover; object-position: 55% 10%; }
+    .hero__meta { display: none; }
+    .hero__name { font-size: min(34vw, 20svh); }
+    .hero__tagline { max-width: 26rem; }
+    .hero__line--2 { margin-left: 0.3em; }
+    .hero__intro { grid-column: 1 / -1; }
+    .hero__scroll { grid-column: 1 / -1; justify-self: start; margin-top: 0.6rem; }
+  }
+</style>
